@@ -42,8 +42,7 @@ struct CacheConfig {
     static constexpr std::uint32_t LINE_SIZE = CACHE_LINE_SIZE;
 };
 
-class Cache final {
-public:
+struct Cache final {
     Cache(Memory& backing_memory, Policy policy);
     void reset_stats();
     void flush();
@@ -58,7 +57,6 @@ public:
 
     CacheStats stats() const { return stats_; }
 
-private:
     struct Line {
         bool valid = false;
         bool dirty = false;

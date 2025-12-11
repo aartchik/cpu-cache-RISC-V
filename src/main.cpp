@@ -57,7 +57,7 @@ static double is_zero(std::uint64_t hits, std::uint64_t acc) {
     return (double)hits * 100.0 / (double)acc;
 }
 
-static void print_row(const char* name, const CacheStats& st) {
+static void print_LRU(const CacheStats& st) {
     bool no_total = (st.total_access == 0);
     bool no_i = (st.instr_access == 0);
     bool no_d = (st.data_access == 0);
@@ -66,8 +66,41 @@ static void print_row(const char* name, const CacheStats& st) {
     double instr_rate = is_zero(st.instr_hit, st.instr_access);
     double data_rate = is_zero(st.data_hit, st.data_access);
 
-    std::printf("| %-12s", name);
-    std::printf("|");
+    std::printf("| LRU         |");
+
+    if (no_total)
+        std::printf("%9s |", "nan%");
+
+    else
+        std::printf(" %3.4f%% |", total_rate);
+
+    if (no_i)
+        std::printf("%15s |", "nan%");
+    else
+        std::printf("       %3.4f%% |", instr_rate);
+
+    if (no_d)
+        std::printf("%14s |", "nan%");
+    else
+        std::printf("      %3.4f%% |", data_rate);
+
+    std::printf(" %12d | %12d | %12d | %12d |\n",
+        (int)st.instr_access,
+        (int)st.instr_hit,
+        (int)st.data_access,
+        (int)st.data_hit);
+}
+
+static void print_bpLRU(const CacheStats& st) {
+    bool no_total = (st.total_access == 0);
+    bool no_i = (st.instr_access == 0);
+    bool no_d = (st.data_access == 0);
+
+    double total_rate = is_zero(st.total_hit, st.total_access);
+    double instr_rate = is_zero(st.instr_hit, st.instr_access);
+    double data_rate = is_zero(st.data_hit, st.data_access);
+
+    std::printf("| bpLRU       |");
 
     if (no_total)
         std::printf("%9s |", "nan%");
@@ -96,10 +129,43 @@ static void print_table(const CacheStats& lru, const CacheStats& bplru) {
     std::printf("| replacement | hit_rate | instr_hit_rate | data_hit_rate | instr_access |  instr_hit   | data_access  |   data_hit   |\n");
     std::printf("| :---------- | :------: | -------------: | ------------: | -----------: | -----------: | -----------: | -----------: |\n");
 
-    print_row("LRU", lru);
-    print_row("bpLRU", bplru);
+    print_LRU(lru);
+    print_bpLRU(bplru);
 }
 
 int main(int argc, char** argv) {
-    return 0;
+    try {
+        Args args = parse_args(argc, argv);
+
+        CPU    cpu_lru;
+        Memory mem_lru;
+        load_state(args.input_file, cpu_lru, mem_lru);
+
+        Cache cache_lru(mem_lru, Policy::LRU);
+        CpuResult res_lru = cpu_run(cpu_lru, cache_lru);
+
+        CPU    cpu_bplru;
+        Memory mem_bplru;
+        load_state(args.input_file, cpu_bplru, mem_bplru);
+
+        Cache cache_bplru(mem_bplru, Policy::BPLRU);
+        CpuResult res_bplru = cpu_run(cpu_bplru, cache_bplru);
+
+        (void)res_lru;
+        (void)res_bplru;
+
+
+        print_table(cache_lru.stats(), cache_bplru.stats());
+
+        if (args.has_output) {
+            cache_lru.flush();
+            save_state(args.output_file, cpu_lru, mem_lru,
+                args.out_addr, args.out_size);
+        }
+
+        return 0;
+    }
+    catch (...) {
+        return 1;
+    }
 }

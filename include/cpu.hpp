@@ -2,7 +2,7 @@
 
 #include <cstdint>
 
-class Cache;
+struct Cache;
 
 
 

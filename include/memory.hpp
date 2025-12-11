@@ -6,7 +6,7 @@
 
 struct CPU;
 
-class Memory {
+struct Memory {
 public:
     std::uint8_t load8(std::uint32_t addr) const;
     std::uint16_t load16(std::uint32_t addr) const;
@@ -15,7 +15,6 @@ public:
     void store16(std::uint32_t addr, std::uint16_t value);
     void store32(std::uint32_t addr, std::uint32_t value);
 
-private:
     std::unordered_map<std::uint32_t, std::uint8_t> mem_;
 };
 
