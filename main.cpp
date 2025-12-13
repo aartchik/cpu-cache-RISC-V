@@ -118,11 +118,12 @@ static void print_bpLRU(const CacheStats& st) {
     else
         std::printf("      %3.4f%% |", data_rate);
 
-    std::printf(" %12d | %12d | %12d | %12d |\n",
+    std::printf(" %12d | %12d | %12d | %12d | тест: %12d ",
         (int)st.instr_access,
         (int)st.instr_hit,
         (int)st.data_access,
-        (int)st.data_hit);
+        (int)st.data_hit,
+        (int)st.evictions);
 }
 
 static void print_table(const CacheStats& lru, const CacheStats& bplru) {

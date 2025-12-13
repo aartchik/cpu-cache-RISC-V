@@ -11,35 +11,35 @@ enum class Policy {
 };
 
 struct CacheStats {
-    std::uint64_t instr_access = 0;
-    std::uint64_t data_access = 0;
-    std::uint64_t total_access = 0;
+    std::uint64_t instr_access;
+    std::uint64_t data_access;
+    std::uint64_t total_access;
 
-    std::uint64_t instr_hit = 0;
-    std::uint64_t data_hit = 0;
-    std::uint64_t total_hit = 0;
-    std::uint64_t evictions = 0;
+    std::uint64_t instr_hit;
+    std::uint64_t data_hit;
+    std::uint64_t total_hit;
+    std::uint64_t evictions;
 };
 
 
 
-struct CacheConfig {
-    static constexpr std::uint32_t MEMORY_SIZE = 256u * 1024u;
-    static constexpr std::uint32_t CACHE_WAY = 4u;
-    static constexpr std::uint32_t CACHE_SET_COUNT = 32u;
-    static constexpr std::uint32_t CACHE_TAG_LEN = 8u;
+namespace CacheConfig {
+    const std::uint32_t MEMORY_SIZE = 256u * 1024u;
+    const std::uint32_t CACHE_WAY = 4u;
+    const std::uint32_t CACHE_SET_COUNT = 32u;
+    const std::uint32_t CACHE_TAG_LEN = 8u;
 
-    static constexpr std::uint32_t ADDRESS_LEN = 18u;
-    static constexpr std::uint32_t CACHE_INDEX_LEN = 5u;
-    static constexpr std::uint32_t CACHE_OFFSET_LEN = ADDRESS_LEN - CACHE_TAG_LEN - CACHE_INDEX_LEN;
+    const std::uint32_t ADDRESS_LEN = 18u;
+    const std::uint32_t CACHE_INDEX_LEN = 5u;
+    const std::uint32_t CACHE_OFFSET_LEN = ADDRESS_LEN - CACHE_TAG_LEN - CACHE_INDEX_LEN;
 
-    static constexpr std::uint32_t CACHE_LINE_SIZE = 1u << CACHE_OFFSET_LEN;
-    static constexpr std::uint32_t CACHE_LINE_COUNT = CACHE_SET_COUNT * CACHE_WAY;
-    static constexpr std::uint32_t CACHE_SIZE = CACHE_LINE_SIZE * CACHE_LINE_COUNT;
+    const std::uint32_t CACHE_LINE_SIZE = 1u << CACHE_OFFSET_LEN;
+    const std::uint32_t CACHE_LINE_COUNT = CACHE_SET_COUNT * CACHE_WAY;
+    const std::uint32_t CACHE_SIZE = CACHE_LINE_SIZE * CACHE_LINE_COUNT;
 
-    static constexpr std::uint32_t SET_COUNT = CACHE_SET_COUNT;
-    static constexpr std::uint32_t WAYS = CACHE_WAY;
-    static constexpr std::uint32_t LINE_SIZE = CACHE_LINE_SIZE;
+    const std::uint32_t SET_COUNT = CACHE_SET_COUNT;
+    const std::uint32_t WAYS = CACHE_WAY;
+    const std::uint32_t LINE_SIZE = CACHE_LINE_SIZE;
 };
 
 struct Cache final {
@@ -55,26 +55,26 @@ struct Cache final {
     void store16(std::uint32_t addr, std::uint16_t value);
     void store32(std::uint32_t addr, std::uint32_t value);
 
-    CacheStats stats() const { return stats_; }
+    CacheStats stats() { return stats_; }
 
     struct Line {
         bool valid = false;
         bool dirty = false;
-        std::uint32_t tag = 0;
+        std::uint32_t tag;
         std::uint8_t  data[CacheConfig::LINE_SIZE]{};
-        std::uint64_t last_used = 0;
+        std::uint64_t last_used;
     };
 
     struct Set {
         std::array<Line, CacheConfig::WAYS> ways{};
-        std::uint8_t plru_bits = 0;
+        std::uint8_t plru_bits;
     };
 
     Memory& memory_;
     Policy policy_;
     CacheStats        stats_{};
     std::array<Set, CacheConfig::SET_COUNT> sets_{};
-    std::uint64_t use_counter_ = 0;
+    std::uint64_t use_counter_;
 
     static std::uint32_t index_of(std::uint32_t addr);
     static std::uint32_t tag_of(std::uint32_t addr);

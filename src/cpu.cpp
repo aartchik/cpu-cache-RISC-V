@@ -11,14 +11,14 @@ namespace {
     }
 
     std::int32_t imm_i(std::uint32_t inst) {
-        return sign_extend(static_cast<std::int32_t>(inst) >> 20, 12);
+        return sign_extend(std::int32_t(inst) >> 20, 12);
     }
 
     std::int32_t imm_s(std::uint32_t inst) {
         std::uint32_t lo = (inst >> 7) & 0x1Fu;
         std::uint32_t hi = (inst >> 25) & 0x7Fu;
         std::uint32_t raw = (hi << 5) | lo;
-        return sign_extend(static_cast<std::int32_t>(raw), 12);
+        return sign_extend(std::int32_t(raw), 12);
     }
 
     std::int32_t imm_b(std::uint32_t inst) {
@@ -33,11 +33,11 @@ namespace {
             (bits10_5 << 5) |
             (bits4_1 << 1);
 
-        return sign_extend(static_cast<std::int32_t>(raw), 13);
+        return sign_extend(std::int32_t(raw), 13);
     }
 
     std::int32_t imm_u(std::uint32_t inst) {
-        return static_cast<std::int32_t>(inst & 0xFFFFF000u);
+        return std::int32_t(inst & 0xFFFFF000u);
     }
 
     std::int32_t imm_j(std::uint32_t inst) {
@@ -52,7 +52,7 @@ namespace {
             (bit11 << 11) |
             (bits10_1 << 1);
 
-        return sign_extend(static_cast<std::int32_t>(raw), 21);
+        return sign_extend(std::int32_t(raw), 21);
     }
 
 }
@@ -92,8 +92,8 @@ CpuResult cpu_run(CPU& cpu, Cache& cache, std::uint32_t max_instructions) {
                 switch (funct3) {
                 case 0x0:
                     if ((inst >> 30) & 0x1u) {
-                        res = static_cast<std::uint32_t>(
-                            static_cast<std::int32_t>(v1) - static_cast<std::int32_t>(v2));
+                        res = std::uint32_t(
+                            std::int32_t(v1) - std::int32_t(v2));
                     }
                     else {
                         res = v1 + v2;
@@ -103,7 +103,7 @@ CpuResult cpu_run(CPU& cpu, Cache& cache, std::uint32_t max_instructions) {
                     res = v1 << (v2 & 0x1Fu);
                     break;
                 case 0x2:
-                    res = static_cast<std::int32_t>(v1) < static_cast<std::int32_t>(v2);
+                    res = std::int32_t(v1) < std::int32_t(v2);
                     break;
                 case 0x3:
                     res = v1 < v2;
@@ -113,8 +113,8 @@ CpuResult cpu_run(CPU& cpu, Cache& cache, std::uint32_t max_instructions) {
                     break;
                 case 0x5:
                     if ((inst >> 30) & 0x1u) {
-                        res = static_cast<std::uint32_t>(
-                            static_cast<std::int32_t>(v1) >> (v2 & 0x1Fu));
+                        res = std::uint32_t(
+                            std::int32_t(v1) >> (v2 & 0x1Fu));
                     }
                     else {
                         res = v1 >> (v2 & 0x1Fu);
@@ -132,39 +132,39 @@ CpuResult cpu_run(CPU& cpu, Cache& cache, std::uint32_t max_instructions) {
                 }
             }
             else if (funct7 == 0x01) {
-                std::int32_t  s1 = static_cast<std::int32_t>(v1);
-                std::int32_t  s2 = static_cast<std::int32_t>(v2);
+                std::int32_t  s1 = std::int32_t(v1);
+                std::int32_t  s2 = std::int32_t(v2);
                 std::uint32_t u1 = v1;
                 std::uint32_t u2 = v2;
 
                 switch (funct3) {
                 case 0x0: {
                     std::int64_t prod =
-                        static_cast<std::int64_t>(s1) * static_cast<std::int64_t>(s2);
-                    res = static_cast<std::uint32_t>(prod & 0xFFFFFFFFu);
+                        std::int64_t(s1) * std::int64_t(s2);
+                    res = std::uint32_t(prod & 0xFFFFFFFFu);
                     break;
                 }
                 case 0x1: {
                     std::int64_t prod =
-                        static_cast<std::int64_t>(s1) * static_cast<std::int64_t>(s2);
+                        std::int64_t(s1) * std::int64_t(s2);
                     res =
-                        static_cast<std::uint32_t>((prod >> 32) & 0xFFFFFFFFu);
+                        std::uint32_t((prod >> 32) & 0xFFFFFFFFu);
                     break;
                 }
                 case 0x2: {
                     std::int64_t prod =
-                        static_cast<std::int64_t>(s1) *
-                        static_cast<std::int64_t>(static_cast<std::uint64_t>(u2));
+                        std::int64_t(s1) *
+                        std::int64_t(std::uint64_t(u2));
                     res =
-                        static_cast<std::uint32_t>((prod >> 32) & 0xFFFFFFFFu);
+                        std::uint32_t((prod >> 32) & 0xFFFFFFFFu);
                     break;
                 }
                 case 0x3: {
                     std::uint64_t prod =
-                        static_cast<std::uint64_t>(u1) *
-                        static_cast<std::uint64_t>(u2);
+                        std::uint64_t(u1) *
+                        std::uint64_t(u2);
                     res =
-                        static_cast<std::uint32_t>((prod >> 32) & 0xFFFFFFFFu);
+                        std::uint32_t((prod >> 32) & 0xFFFFFFFFu);
                     break;
                 }
                 case 0x4: {
@@ -172,11 +172,11 @@ CpuResult cpu_run(CPU& cpu, Cache& cache, std::uint32_t max_instructions) {
                         res = 0xFFFFFFFFu;
                     }
                     else if (s1 == std::numeric_limits<std::int32_t>::min() && s2 == -1) {
-                        res = static_cast<std::uint32_t>(
+                        res = std::uint32_t(
                             std::numeric_limits<std::int32_t>::min());
                     }
                     else {
-                        res = static_cast<std::uint32_t>(s1 / s2);
+                        res = std::uint32_t(s1 / s2);
                     }
                     break;
                 }
@@ -191,13 +191,13 @@ CpuResult cpu_run(CPU& cpu, Cache& cache, std::uint32_t max_instructions) {
                 }
                 case 0x6: {
                     if (s2 == 0) {
-                        res = static_cast<std::uint32_t>(s1);
+                        res = std::uint32_t(s1);
                     }
                     else if (s1 == std::numeric_limits<std::int32_t>::min() && s2 == -1) {
                         res = 0;
                     }
                     else {
-                        res = static_cast<std::uint32_t>(s1 % s2);
+                        res = std::uint32_t(s1 % s2);
                     }
                     break;
                 }
@@ -230,22 +230,22 @@ CpuResult cpu_run(CPU& cpu, Cache& cache, std::uint32_t max_instructions) {
 
             switch (funct3) {
             case 0x0:
-                res = v1 + static_cast<std::uint32_t>(imm);
+                res = v1 + std::uint32_t(imm);
                 break;
             case 0x2:
-                res = static_cast<std::int32_t>(v1) < imm;
+                res = std::int32_t(v1) < imm;
                 break;
             case 0x3:
-                res = v1 < static_cast<std::uint32_t>(imm);
+                res = v1 < std::uint32_t(imm);
                 break;
             case 0x4:
-                res = v1 ^ static_cast<std::uint32_t>(imm);
+                res = v1 ^ std::uint32_t(imm);
                 break;
             case 0x6:
-                res = v1 | static_cast<std::uint32_t>(imm);
+                res = v1 | std::uint32_t(imm);
                 break;
             case 0x7:
-                res = v1 & static_cast<std::uint32_t>(imm);
+                res = v1 & std::uint32_t(imm);
                 break;
             case 0x1: {
                 std::uint32_t shamt = (inst >> 20) & 0x1Fu;
@@ -255,8 +255,8 @@ CpuResult cpu_run(CPU& cpu, Cache& cache, std::uint32_t max_instructions) {
             case 0x5: {
                 std::uint32_t shamt = (inst >> 20) & 0x1Fu;
                 if ((inst >> 30) & 0x1u) {
-                    res = static_cast<std::uint32_t>(
-                        static_cast<std::int32_t>(v1) >> shamt);
+                    res = std::uint32_t(
+                        std::int32_t(v1) >> shamt);
                 }
                 else {
                     res = v1 >> shamt;
@@ -275,19 +275,19 @@ CpuResult cpu_run(CPU& cpu, Cache& cache, std::uint32_t max_instructions) {
         case 0x03: {
             std::uint32_t base = cpu.read_reg(rs1);
             std::int32_t imm = imm_i(inst);
-            std::uint32_t addr = base + static_cast<std::uint32_t>(imm);
+            std::uint32_t addr = base + std::uint32_t(imm);
             std::uint32_t res = 0;
 
             switch (funct3) {
             case 0x0: {
                 std::uint8_t b = cache.load8(addr, false);
-                res = static_cast<std::uint32_t>(sign_extend(static_cast<std::int8_t>(b), 8));
+                res = std::uint32_t(sign_extend(std::int8_t(b), 8));
                 break;
             }
             case 0x1: {
                 std::uint16_t h = cache.load16(addr, false);
-                res = static_cast<std::uint32_t>(
-                    sign_extend(static_cast<std::int16_t>(h), 16));
+                res = std::uint32_t(
+                    sign_extend(std::int16_t(h), 16));
                 break;
             }
             case 0x2:
@@ -315,17 +315,17 @@ CpuResult cpu_run(CPU& cpu, Cache& cache, std::uint32_t max_instructions) {
         case 0x23: {
             std::uint32_t base = cpu.read_reg(rs1);
             std::int32_t imm = imm_s(inst);
-            std::uint32_t addr = base + static_cast<std::uint32_t>(imm);
+            std::uint32_t addr = base + std::uint32_t(imm);
             std::uint32_t v2 = cpu.read_reg(rs2);
 
             switch (funct3) {
             case 0x0:
-                cache.store8(addr, static_cast<std::uint8_t>(v2 & 0xFFu));
+                cache.store8(addr, std::uint8_t(v2 & 0xFFu));
                 break;
             case 0x1:
                 cache.store16(
                     addr,
-                    static_cast<std::uint16_t>(v2 & 0xFFFFu));
+                    std::uint16_t(v2 & 0xFFFFu));
                 break;
             case 0x2:
                 cache.store32(addr, v2);
@@ -351,11 +351,11 @@ CpuResult cpu_run(CPU& cpu, Cache& cache, std::uint32_t max_instructions) {
                 break;
             case 0x4:
                 branch_taken =
-                    (static_cast<std::int32_t>(v1) < static_cast<std::int32_t>(v2));
+                    (std::int32_t(v1) < std::int32_t(v2));
                 break;
             case 0x5:
                 branch_taken =
-                    (static_cast<std::int32_t>(v1) >= static_cast<std::int32_t>(v2));
+                    (std::int32_t(v1) >= std::int32_t(v2));
                 break;
             case 0x6:
                 branch_taken = (v1 < v2);
@@ -369,7 +369,7 @@ CpuResult cpu_run(CPU& cpu, Cache& cache, std::uint32_t max_instructions) {
             }
 
             if (branch_taken) {
-                std::uint32_t target = pc + static_cast<std::uint32_t>(off);
+                std::uint32_t target = pc + std::uint32_t(off);
                 next_pc = target;
                 if (target == initial_ra) jumped_to_initial_ra = true;
             }
@@ -378,20 +378,20 @@ CpuResult cpu_run(CPU& cpu, Cache& cache, std::uint32_t max_instructions) {
 
         case 0x37: {
             std::int32_t imm = imm_u(inst);
-            cpu.write_reg(rd, static_cast<std::uint32_t>(imm));
+            cpu.write_reg(rd, std::uint32_t(imm));
             break;
         }
 
         case 0x17: {
             std::int32_t imm = imm_u(inst);
-            cpu.write_reg(rd, pc + static_cast<std::uint32_t>(imm));
+            cpu.write_reg(rd, pc + std::uint32_t(imm));
             break;
         }
 
         case 0x6F: {
             std::int32_t off = imm_j(inst);
             std::uint32_t ret = pc + 4;
-            std::uint32_t target = pc + static_cast<std::uint32_t>(off);
+            std::uint32_t target = pc + std::uint32_t(off);
             cpu.write_reg(rd, ret);
             next_pc = target;
             if (target == initial_ra) jumped_to_initial_ra = true;
@@ -402,7 +402,7 @@ CpuResult cpu_run(CPU& cpu, Cache& cache, std::uint32_t max_instructions) {
             std::int32_t off = imm_i(inst);
             std::uint32_t base = cpu.read_reg(rs1);
             std::uint32_t target =
-                (base + static_cast<std::uint32_t>(off)) & ~1u;
+                (base + std::uint32_t(off)) & ~1u;
             std::uint32_t ret = pc + 4;
             cpu.write_reg(rd, ret);
             next_pc = target;

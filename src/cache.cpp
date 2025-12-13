@@ -44,7 +44,7 @@ std::uint32_t Cache::offset_of(std::uint32_t addr) {
 }
 
 int Cache::find_hit_way(const Set& set, std::uint32_t tag) const {
-    for (int w = 0; w < static_cast<int>(CacheConfig::WAYS); ++w) {
+    for (int w = 0; w < std::int32_t(CacheConfig::WAYS); ++w) {
         const Line& line = set.ways[w];
         if (line.valid && line.tag == tag) {
             return w;
@@ -82,7 +82,7 @@ void Cache::touch_way_lru(Set& set, int way) {
 }
 
 int Cache::choose_victim_lru(Set& set) {
-    for (int w = 0; w < static_cast<int>(CacheConfig::WAYS); ++w) {
+    for (int w = 0; w < std::int32_t(CacheConfig::WAYS); ++w) {
         if (!set.ways[w].valid) {
             return w;
         }
@@ -91,7 +91,7 @@ int Cache::choose_victim_lru(Set& set) {
     int victim = 0;
     std::uint64_t best = set.ways[0].last_used;
 
-    for (int w = 1; w < static_cast<int>(CacheConfig::WAYS); ++w) {
+    for (int w = 1; w < std::int32_t(CacheConfig::WAYS); ++w) {
         if (set.ways[w].last_used < best) {
             best = set.ways[w].last_used;
             victim = w;
@@ -101,7 +101,7 @@ int Cache::choose_victim_lru(Set& set) {
 }
 
 int Cache::choose_victim_plru(Set& set, std::uint32_t ) {
-    for (int w = 0; w < static_cast<int>(CacheConfig::WAYS); ++w) {
+    for (int w = 0; w < std::int32_t(CacheConfig::WAYS); ++w) {
         if (!set.ways[w].valid) {
             return w;
         }
@@ -232,11 +232,12 @@ Cache::Line& Cache::get_line_for_write(std::uint32_t addr) {
         write_back_line(line, idx);
     }
 
-    fill_line_from_mem(line, addr, tag);
-
+    
     if (line.valid) {
         ++stats_.evictions;
     }
+    
+    fill_line_from_mem(line, addr, tag);
 
     if (policy_ == Policy::LRU) {
         touch_way_lru(set, victim_way);
@@ -253,7 +254,7 @@ std::uint32_t Cache::load_aligned(std::uint32_t addr, int size, bool is_instr) {
     const std::uint32_t off = offset_of(addr);
 
     std::uint32_t value = 0;
-    std::memcpy(&value, &line.data[off], static_cast<std::size_t>(size));
+    std::memcpy(&value, &line.data[off], std::size_t(size));
     return value;
 }
 
@@ -261,16 +262,16 @@ void Cache::store_aligned(std::uint32_t addr, std::uint32_t value, int size) {
     Line& line = get_line_for_write(addr);
     const std::uint32_t off = offset_of(addr);
 
-    std::memcpy(&line.data[off], &value, static_cast<std::size_t>(size));
+    std::memcpy(&line.data[off], &value, std::size_t(size));
     line.dirty = true;
 }
 
 std::uint8_t Cache::load8(std::uint32_t addr, bool is_instr) {
-    return static_cast<std::uint8_t>(load_aligned(addr, 1, is_instr));
+    return std::uint8_t(load_aligned(addr, 1, is_instr));
 }
 
 std::uint16_t Cache::load16(std::uint32_t addr, bool is_instr) {
-    return static_cast<std::uint16_t>(load_aligned(addr, 2, is_instr));
+    return std::uint16_t(load_aligned(addr, 2, is_instr));
 }
 
 std::uint32_t Cache::load32(std::uint32_t addr, bool is_instr) {
@@ -278,11 +279,11 @@ std::uint32_t Cache::load32(std::uint32_t addr, bool is_instr) {
 }
 
 void Cache::store8(std::uint32_t addr, std::uint8_t value) {
-    store_aligned(addr, static_cast<std::uint32_t>(value), 1);
+    store_aligned(addr, std::uint32_t(value), 1);
 }
 
 void Cache::store16(std::uint32_t addr, std::uint16_t value) {
-    store_aligned(addr, static_cast<std::uint32_t>(value), 2);
+    store_aligned(addr, std::uint32_t(value), 2);
 }
 
 void Cache::store32(std::uint32_t addr, std::uint32_t value) {
