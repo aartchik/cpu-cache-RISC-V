@@ -107,38 +107,22 @@ int Cache::choose_victim_plru(Set& set, std::uint32_t ) {
         }
     }
 
-    const bool left_is_lru = ((set.plru_bits & 0x1u) == 0u);
-    if (left_is_lru) {
-        const bool way0_is_lru = ((set.plru_bits & 0x2u) == 0u);
-        return way0_is_lru ? 0 : 1;
+    for (int w = 0; w < std::int32_t(CacheConfig::WAYS); ++w) {
+        if ((set.plru_bits & (1u << std::uint32_t(w))) == 0u) {
+            return w;
+        }
     }
-
-    const bool way2_is_lru = ((set.plru_bits & 0x4u) == 0u);
-    return way2_is_lru ? 2 : 3;
+    set.plru_bits = 0u;
+    return 0;
 }
+
 
 void Cache::touch_way_plru(Set& set, int way) {
-    switch (way) {
-    case 0:
-        set.plru_bits |= 0x1u;   
-        set.plru_bits |= 0x2u;  
-        break;
-    case 1:
-        set.plru_bits |= 0x1u;  
-        set.plru_bits &= ~0x2u; 
-        break;
-    case 2:
-        set.plru_bits &= ~0x1u; 
-        set.plru_bits |= 0x4u;  
-        break;
-    case 3:
-        set.plru_bits &= ~0x1u;
-        set.plru_bits &= ~0x4u;  
-        break;
-    default:
-        break;
+    if (way >= 0 && way < std::int32_t(CacheConfig::WAYS)) {
+        set.plru_bits |= (1u << std::uint32_t(way));
     }
 }
+
 
 int Cache::choose_victim_way(Set& set, std::uint32_t set_index) {
     if (policy_ == Policy::LRU) {
